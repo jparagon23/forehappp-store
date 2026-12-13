@@ -23,6 +23,8 @@ import com.forehapp.store.storeModule.domain.ports.out.IStoreMembershipDao;
 import com.forehapp.store.userModule.domain.model.StoreProfile;
 import com.forehapp.store.userModule.domain.model.StoreRole;
 import com.forehapp.store.userModule.domain.ports.out.IStoreProfileDao;
+import java.time.LocalDate;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -89,6 +91,32 @@ public class PromotionModuleServiceImpl implements IPromotionModuleService {
         Coupon coupon = findStoreCoupon(couponId, storeId);
         coupon.setStatus(PromotionStatus.INACTIVE);
         return toResponse(couponDao.save(coupon));
+    }
+
+    @Override
+    @Transactional
+    public CouponResponse activateCoupon(Long storeId, Long userId, Long couponId) {
+        resolveStoreAccess(storeId, userId);
+        Coupon coupon = findStoreCoupon(couponId, storeId);
+        if (coupon.getValidUntil() != null && LocalDate.now().isAfter(coupon.getValidUntil())) {
+            throw new BadRequestException(ErrorCode.COUPON_DATE_INVALID,
+                    "Coupon has expired; it cannot be reactivated");
+        }
+        coupon.setStatus(PromotionStatus.ACTIVE);
+        return toResponse(couponDao.save(coupon));
+    }
+
+    /** Only coupons nobody has used: redemptions keep the per-buyer history and point to the coupon. */
+    @Override
+    @Transactional
+    public void deleteCoupon(Long storeId, Long userId, Long couponId) {
+        resolveStoreAccess(storeId, userId);
+        Coupon coupon = findStoreCoupon(couponId, storeId);
+        if (coupon.getUsesCount() > 0 || couponDao.countRedemptionsByCouponId(coupon.getId()) > 0) {
+            throw new ConflictException(ErrorCode.COUPON_IN_USE,
+                    "Coupon has already been used; deactivate it instead");
+        }
+        couponDao.delete(coupon);
     }
 
     @Override

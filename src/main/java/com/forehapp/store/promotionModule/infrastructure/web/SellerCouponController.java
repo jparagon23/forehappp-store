@@ -62,4 +62,21 @@ public class SellerCouponController {
             @PathVariable Long couponId) {
         return promotionModuleService.deactivateCoupon(storeId, Long.parseLong(userId), couponId);
     }
+
+    @PatchMapping("/{couponId}/activate")
+    public CouponResponse activateCoupon(
+            @PathVariable Long storeId,
+            @AuthenticationPrincipal String userId,
+            @PathVariable Long couponId) {
+        return promotionModuleService.activateCoupon(storeId, Long.parseLong(userId), couponId);
+    }
+
+    @DeleteMapping("/{couponId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCoupon(
+            @PathVariable Long storeId,
+            @AuthenticationPrincipal String userId,
+            @PathVariable Long couponId) {
+        promotionModuleService.deleteCoupon(storeId, Long.parseLong(userId), couponId);
+    }
 }

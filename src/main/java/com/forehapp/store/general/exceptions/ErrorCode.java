@@ -127,6 +127,7 @@ public enum ErrorCode {
     COUPON_INVALID,
     COUPON_ACCESS_DENIED,
     COUPON_ALREADY_REDEEMED,
+    COUPON_IN_USE,
 
     // Return
     RETURN_NOT_FOUND,

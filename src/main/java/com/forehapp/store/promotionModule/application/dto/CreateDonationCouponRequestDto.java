@@ -17,7 +17,7 @@ public record CreateDonationCouponRequestDto(
         @NotNull Long foundationId,
         @DecimalMin("0.0") BigDecimal minOrderAmount,
         @Min(1) Integer maxUses,
-        @NotNull @Min(1) Integer maxUsesPerUser,
+        @Min(1) Integer maxUsesPerUser, // null = no limit per buyer
         @NotNull LocalDate validFrom,
         LocalDate validUntil
 ) {}
