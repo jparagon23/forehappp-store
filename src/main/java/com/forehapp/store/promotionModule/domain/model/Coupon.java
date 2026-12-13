@@ -53,7 +53,8 @@ public class Coupon {
     @Column(name = "uses_count", nullable = false)
     private Integer usesCount = 0;
 
-    @Column(name = "max_uses_per_user", nullable = false)
+    // null = no limit per buyer
+    @Column(name = "max_uses_per_user")
     private Integer maxUsesPerUser = 1;
 
     @Column(name = "valid_from", nullable = false)

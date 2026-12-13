@@ -10,6 +10,8 @@ public interface IPromotionModuleService {
     CouponResponse createCoupon(Long storeId, Long userId, CreateCouponRequestDto dto);
     CouponResponse updateCoupon(Long storeId, Long userId, Long couponId, UpdateCouponRequestDto dto);
     CouponResponse deactivateCoupon(Long storeId, Long userId, Long couponId);
+    CouponResponse activateCoupon(Long storeId, Long userId, Long couponId);
+    void deleteCoupon(Long storeId, Long userId, Long couponId);
     Page<CouponResponse> listMyCoupons(Long storeId, Long userId, int page, int size);
     CouponResponse getCoupon(Long storeId, Long userId, Long couponId);
     Page<CouponResponse> listAllCoupons(Long userId, int page, int size);

@@ -166,7 +166,7 @@ public class PromotionServiceImpl implements IPromotionService {
                 return "This coupon is assigned to a specific user and cannot be used by you";
             }
         }
-        if (userUses >= coupon.getMaxUsesPerUser()) {
+        if (coupon.getMaxUsesPerUser() != null && userUses >= coupon.getMaxUsesPerUser()) {
             return "You have already used this coupon";
         }
         return null;

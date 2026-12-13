@@ -466,3 +466,28 @@ Validar como buyer (con sellerId):
   { "code": "TEST10", "sellerId": 7, "orderAmount": 50000.00 }
 
 ================================================================================
+
+
+================================================================================
+GESTIÓN DE CUPONES DEL SELLER — REACTIVAR, ELIMINAR Y SIN LÍMITE POR PERSONA
+Actualizado: 2026-12-13
+================================================================================
+
+Migración previa (MySQL): scripts/coupon-uses-per-user-optional.sql
+  → max_uses_per_user pasa a aceptar NULL. Correr ANTES de desplegar el back.
+
+1. maxUsesPerUser ahora es opcional (crear cupón de tienda y de donación)
+   - Significa: cuántas veces un mismo comprador puede usar el cupón.
+     Se cuenta por cuenta (store profile) o, si es invitado, por correo.
+   - null / ausente = sin límite por persona. Si viene, mínimo 1.
+   - CouponResponse.maxUsesPerUser puede venir null.
+
+2. PATCH /api/v1/stores/{storeId}/coupons/{couponId}/activate
+   - Vuelve a ACTIVE un cupón desactivado.
+   - 400 COUPON_DATE_INVALID si validUntil ya pasó (un cupón vencido no se reactiva).
+   - Response 200: CouponResponse
+
+3. DELETE /api/v1/stores/{storeId}/coupons/{couponId}
+   - Borra el cupón solo si nadie lo ha usado (usesCount = 0 y sin redenciones).
+   - 409 COUPON_IN_USE si ya se usó: hay que desactivarlo (queda en el historial).
+   - Response 204 sin body. Al borrarlo, el código queda libre para reutilizarse.
